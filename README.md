@@ -1,5 +1,7 @@
 # TrackTales
 
+![Welcome Page](./docs/screenshots/welcome_view.png)
+
 TrackTales is a kid-friendly Next.js wildlife exploration, buddy-tracking, and AI storybook app built with Tailwind CSS v4, Firebase (Auth + Firestore), the iNaturalist API, and Gemini.
 
 ## Features
@@ -26,24 +28,23 @@ TrackTales is a kid-friendly Next.js wildlife exploration, buddy-tracking, and A
 
 ## Screenshots
 
-### Welcome & Explore
-| Welcome Page | Explore Wildlife |
-| :---: | :---: |
-| ![Welcome Page](./screenshots/welcome_view.png) | ![Explore Wildlife](./screenshots/explore_view.png) |
+### Explore
+
+![Explore Wildlife](./docs/screenshots/explore_view.png)
 
 ### My Buddies & Storybook Library
 | My Animal Buddies | Storybook Library |
 | :---: | :---: |
-| ![My Animal Buddies](./screenshots/buddies_view.png) | ![Storybook Library](./screenshots/storybook_view.png) |
+| ![My Animal Buddies](./docs/screenshots/buddies_view.png) | ![Storybook Library](./docs/screenshots/storybook_view.png) |
 
 ### Buddy Workspace (Boss)
 | Map & Logbook | Journal Entry |
 | :---: | :---: |
-| ![Boss Map View](./screenshots/boss_map_view.png) | ![Boss Story View](./screenshots/boss_story_view.png) |
+| ![Boss Map View](./docs/screenshots/boss_map_view.png) | ![Boss Story View](./docs/screenshots/boss_story_view.png) |
 
 | Health Meters & Trend | Explorer Badges |
 | :---: | :---: |
-| ![Boss Health View](./screenshots/boss_health_view.png) | ![Boss Badge View](./screenshots/boss_badge_view.png) |
+| ![Boss Health View](./docs/screenshots/boss_health_view.png) | ![Boss Badge View](./docs/screenshots/boss_badge_view.png) |
 
 ## Getting Started
 

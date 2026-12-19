@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: var(--font-nunito), -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #F6FAFF;
+    color: #0F172A;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    border-radius: 0.75rem; /* 12px gentle rounding everywhere by default */
+  }
+
+  h1, h2, h3, h4, .fontDisplay {
+    font-family: var(--font-fredoka), var(--font-nunito), sans-serif;
+  }
+
+  .fontMonoTabular {
+    font-family: var(--font-jetbrains-mono), monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.storybookShadow {
+  box-shadow: 0 6px 0 0 #E0F2FE;
+}
+
+.meadowButtonShadow {
+  box-shadow: 0 4px 0 0 #15803D;
+}
+
+.sunbeamButtonShadow {
+  box-shadow: 0 4px 0 0 #D97706;
+}
+
+@layer utilities {
+  .rounded-pill {
+    border-radius: 9999px;
+  }
+
+  .rounded-card {
+    border-radius: 1.25rem; /* 20px soft postcard/card corners */
+  }
+
+  .rounded-btn {
+    border-radius: 1rem; /* 16px soft kid-friendly buttons */
+  }
+}
+
+/* Guard against any external CSS (e.g. Bootstrap) squaring cards/buttons or underlining links */
+a[href] {
+  text-decoration: none;
+}
+
+.trackTalesCard {
+  border-radius: 1.25rem;
+  overflow: hidden;
+}
+
+.trackTalesPill {
+  border-radius: 9999px;
+}
+
+/* Plain CSS overrides so Bootstrap cannot square off Explore controls */
+.exploreCategoryTab {
+  border-radius: 9999px;
+}
+
+.explorePlaceChip {
+  border-radius: 9999px;
+}
+
+.exploreLookAgainButton {
+  border-radius: 9999px;
+}
+
+.exploreAdoptButton {
+  border-radius: 1rem;
+}
+
+.exploreCardShell {
+  border-radius: 1.5rem;
+  overflow: hidden;
+}

@@ -1,0 +1,393 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private sanctuary profile for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "AdoptedAnimal": {
+      "title": "AdoptedAnimal",
+      "description": "A wild animal adopted, named, and tracked by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "tagCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "commonName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "scientificName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "animalType": {
+          "type": "string",
+          "enum": ["Mammals", "Birds", "Marine", "Reptiles", "Amphibians", "Insects", "Other"]
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "originLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "currentLocation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "distanceKm": {
+          "type": "number"
+        },
+        "healthStatus": {
+          "type": "string",
+          "enum": ["Nominal", "Monitoring", "Alert"]
+        },
+        "vitalityScore": {
+          "type": "number"
+        },
+        "activityScore": {
+          "type": "number"
+        },
+        "foragingScore": {
+          "type": "number"
+        },
+        "habitatScore": {
+          "type": "number"
+        },
+        "trackingCount": {
+          "type": "number"
+        },
+        "storyCount": {
+          "type": "number"
+        },
+        "milestoneCount": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "released"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "customName",
+        "tagCode",
+        "commonName",
+        "scientificName",
+        "animalType",
+        "photoUrl",
+        "sourceId",
+        "originLocation",
+        "currentLocation",
+        "latitude",
+        "longitude",
+        "distanceKm",
+        "healthStatus",
+        "vitalityScore",
+        "activityScore",
+        "foragingScore",
+        "habitatScore",
+        "trackingCount",
+        "storyCount",
+        "milestoneCount",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrackingLog": {
+      "title": "TrackingLog",
+      "description": "A timestamped GPS and health telemetry check-in for an adopted animal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adoptionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "locationName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "distanceDeltaKm": {
+          "type": "number"
+        },
+        "weather": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "activity": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "observationNotes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "vitalityScore": {
+          "type": "number"
+        },
+        "activityScore": {
+          "type": "number"
+        },
+        "foragingScore": {
+          "type": "number"
+        },
+        "habitatScore": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "adoptionId",
+        "locationName",
+        "latitude",
+        "longitude",
+        "distanceDeltaKm",
+        "weather",
+        "activity",
+        "observationNotes",
+        "vitalityScore",
+        "activityScore",
+        "foragingScore",
+        "habitatScore",
+        "createdAt"
+      ]
+    },
+    "StoryUpdate": {
+      "title": "StoryUpdate",
+      "description": "An AI-authored naturalist field story based on an adopted animal's tracking updates.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adoptionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackingLogId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "chapterSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "narrative": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "behaviorInsight": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "locationSnapshot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "adoptionId",
+        "trackingLogId",
+        "title",
+        "chapterSummary",
+        "narrative",
+        "behaviorInsight",
+        "locationSnapshot",
+        "createdAt"
+      ]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "A health, migration, habitat, or journal milestone for an adopted animal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adoptionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Migration", "Health", "Habitat", "Journal", "Custom"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "achieved"]
+        },
+        "progressPct": {
+          "type": "number"
+        },
+        "achievedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "adoptionId",
+        "title",
+        "description",
+        "category",
+        "status",
+        "progressPct",
+        "achievedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user sanctuary profile."
+    },
+    "/users/{userId}/adoptions/{adoptionId}": {
+      "schema": { "$ref": "#/entities/AdoptedAnimal" },
+      "description": "Animals adopted, named, and tracked by the user."
+    },
+    "/users/{userId}/adoptions/{adoptionId}/trackingLogs/{logId}": {
+      "schema": { "$ref": "#/entities/TrackingLog" },
+      "description": "GPS coordinates, weather, activity, and health score telemetry logs for an adopted animal."
+    },
+    "/users/{userId}/adoptions/{adoptionId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryUpdate" },
+      "description": "AI-generated narrative dispatches based on tracking logs."
+    },
+    "/users/{userId}/adoptions/{adoptionId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Conservation, health, and migration milestones tracked for an adopted animal."
+    }
+  }
+}

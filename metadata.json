@@ -1,0 +1,8 @@
+{
+  "name": "TrackTales",
+  "description": "Multipage React wildlife explorer for elementary kids: pick real wild animals by place, adopt and name your animal buddy, ping them for adventure updates, and read kid-friendly AI storybooks with fun nature facts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,342 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidScore(val) {
+      return val is number && val >= 0 && val <= 100;
+    }
+
+    function isValidLat(val) {
+      return val is number && val >= -90 && val <= 90;
+    }
+
+    function isValidLng(val) {
+      return val is number && val >= -180 && val <= 180;
+    }
+
+    // Entity Validation Blueprints (synchronized with firebase-blueprint.json)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdoption(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'customName', 'tagCode', 'commonName', 'scientificName',
+          'animalType', 'photoUrl', 'sourceId', 'originLocation', 'currentLocation',
+          'latitude', 'longitude', 'distanceKm', 'healthStatus', 'vitalityScore',
+          'activityScore', 'foragingScore', 'habitatScore', 'trackingCount',
+          'storyCount', 'milestoneCount', 'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'customName', 'tagCode', 'commonName', 'scientificName',
+          'animalType', 'photoUrl', 'sourceId', 'originLocation', 'currentLocation',
+          'latitude', 'longitude', 'distanceKm', 'healthStatus', 'vitalityScore',
+          'activityScore', 'foragingScore', 'habitatScore', 'trackingCount',
+          'storyCount', 'milestoneCount', 'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.customName is string && data.customName.size() >= 1 && data.customName.size() <= 60
+        && data.tagCode is string && data.tagCode.size() >= 2 && data.tagCode.size() <= 24 && data.tagCode.matches('^[A-Z0-9\\-]+$')
+        && data.commonName is string && data.commonName.size() >= 1 && data.commonName.size() <= 100
+        && data.scientificName is string && data.scientificName.size() >= 1 && data.scientificName.size() <= 120
+        && data.animalType is string && data.animalType in ['Mammals', 'Birds', 'Marine', 'Reptiles', 'Amphibians', 'Insects', 'Other']
+        && data.photoUrl is string && data.photoUrl.size() <= 500
+        && data.sourceId is string && data.sourceId.size() >= 1 && data.sourceId.size() <= 64
+        && data.originLocation is string && data.originLocation.size() >= 1 && data.originLocation.size() <= 160
+        && data.currentLocation is string && data.currentLocation.size() >= 1 && data.currentLocation.size() <= 160
+        && isValidLat(data.latitude)
+        && isValidLng(data.longitude)
+        && data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 1000000
+        && data.healthStatus is string && data.healthStatus in ['Nominal', 'Monitoring', 'Alert']
+        && isValidScore(data.vitalityScore)
+        && isValidScore(data.activityScore)
+        && isValidScore(data.foragingScore)
+        && isValidScore(data.habitatScore)
+        && data.trackingCount is number && data.trackingCount >= 0 && data.trackingCount <= 100000
+        && data.storyCount is number && data.storyCount >= 0 && data.storyCount <= 100000
+        && data.milestoneCount is number && data.milestoneCount >= 0 && data.milestoneCount <= 100000
+        && data.notes is string && data.notes.size() <= 500
+        && data.status is string && data.status in ['active', 'released']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrackingLog(data, userId, adoptionId) {
+      return data.keys().hasAll([
+          'ownerId', 'adoptionId', 'locationName', 'latitude', 'longitude',
+          'distanceDeltaKm', 'weather', 'activity', 'observationNotes',
+          'vitalityScore', 'activityScore', 'foragingScore', 'habitatScore', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'adoptionId', 'locationName', 'latitude', 'longitude',
+          'distanceDeltaKm', 'weather', 'activity', 'observationNotes',
+          'vitalityScore', 'activityScore', 'foragingScore', 'habitatScore', 'createdAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.adoptionId is string && isValidId(data.adoptionId) && data.adoptionId == adoptionId
+        && data.locationName is string && data.locationName.size() >= 1 && data.locationName.size() <= 160
+        && isValidLat(data.latitude)
+        && isValidLng(data.longitude)
+        && data.distanceDeltaKm is number && data.distanceDeltaKm >= 0 && data.distanceDeltaKm <= 50000
+        && data.weather is string && data.weather.size() >= 1 && data.weather.size() <= 80
+        && data.activity is string && data.activity.size() >= 1 && data.activity.size() <= 120
+        && data.observationNotes is string && data.observationNotes.size() <= 600
+        && isValidScore(data.vitalityScore)
+        && isValidScore(data.activityScore)
+        && isValidScore(data.foragingScore)
+        && isValidScore(data.habitatScore)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStoryUpdate(data, userId, adoptionId) {
+      return data.keys().hasAll([
+          'ownerId', 'adoptionId', 'trackingLogId', 'title', 'chapterSummary',
+          'narrative', 'behaviorInsight', 'locationSnapshot', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'adoptionId', 'trackingLogId', 'title', 'chapterSummary',
+          'narrative', 'behaviorInsight', 'locationSnapshot', 'createdAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.adoptionId is string && isValidId(data.adoptionId) && data.adoptionId == adoptionId
+        && data.trackingLogId is string && data.trackingLogId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.chapterSummary is string && data.chapterSummary.size() >= 1 && data.chapterSummary.size() <= 260
+        && data.narrative is string && data.narrative.size() >= 1 && data.narrative.size() <= 4000
+        && data.behaviorInsight is string && data.behaviorInsight.size() >= 1 && data.behaviorInsight.size() <= 800
+        && data.locationSnapshot is string && data.locationSnapshot.size() >= 1 && data.locationSnapshot.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMilestone(data, userId, adoptionId) {
+      return data.keys().hasAll([
+          'ownerId', 'adoptionId', 'title', 'description', 'category',
+          'status', 'progressPct', 'achievedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'adoptionId', 'title', 'description', 'category',
+          'status', 'progressPct', 'achievedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.adoptionId is string && isValidId(data.adoptionId) && data.adoptionId == adoptionId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 300
+        && data.category is string && data.category in ['Migration', 'Health', 'Habitat', 'Journal', 'Custom']
+        && data.status is string && data.status in ['in_progress', 'achieved']
+        && isValidScore(data.progressPct)
+        && data.achievedAt is string && data.achievedAt.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function parentAdoptionIsActive(userId, adoptionId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/adoptions/$(adoptionId))
+        && get(/databases/$(database)/documents/users/$(userId)/adoptions/$(adoptionId)).data.ownerId == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(userId)/adoptions/$(adoptionId)).data.status == 'active';
+    }
+
+    // 1. User Sanctuary Profile (PII-isolated, owner-only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+      allow delete: if false;
+
+      // 2. Adopted Wildlife Records
+      match /adoptions/{adoptionId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(adoptionId)
+          && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(adoptionId)
+          && isValidAdoption(incoming(), userId)
+          && incoming().status == 'active'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(adoptionId)
+          && isValidAdoption(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && existing().status != 'released'
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Rename or edit field notes
+            incoming().diff(existing()).affectedKeys().hasOnly(['customName', 'notes', 'updatedAt'])
+            // Action: Log tracking update telemetry snapshot
+            || incoming().diff(existing()).affectedKeys().hasOnly([
+              'currentLocation', 'latitude', 'longitude', 'distanceKm',
+              'healthStatus', 'vitalityScore', 'activityScore', 'foragingScore',
+              'habitatScore', 'trackingCount', 'milestoneCount', 'updatedAt'
+            ])
+            // Action: Sync AI story counter
+            || incoming().diff(existing()).affectedKeys().hasOnly(['storyCount', 'milestoneCount', 'updatedAt'])
+            // Action: Sync milestone counter
+            || incoming().diff(existing()).affectedKeys().hasOnly(['milestoneCount', 'updatedAt'])
+            // Action: Terminal release archive
+            || (incoming().status == 'released' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          );
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(adoptionId)
+          && existing().ownerId == request.auth.uid;
+
+        // 3. Telemetry Tracking Logs (Master Gate + Append-Only)
+        match /trackingLogs/{logId} {
+          allow get: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(logId)
+            && existing().ownerId == request.auth.uid;
+          allow list: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && existing().ownerId == request.auth.uid;
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(logId)
+            && isValidTrackingLog(incoming(), userId, adoptionId)
+            && incoming().createdAt == request.time
+            && parentAdoptionIsActive(userId, adoptionId);
+          allow update: if false;
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(logId)
+            && existing().ownerId == request.auth.uid;
+        }
+
+        // 4. AI Field Story Updates (Master Gate + Append-Only)
+        match /stories/{storyId} {
+          allow get: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(storyId)
+            && existing().ownerId == request.auth.uid;
+          allow list: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && existing().ownerId == request.auth.uid;
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(storyId)
+            && isValidStoryUpdate(incoming(), userId, adoptionId)
+            && incoming().createdAt == request.time
+            && parentAdoptionIsActive(userId, adoptionId);
+          allow update: if false;
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(storyId)
+            && existing().ownerId == request.auth.uid;
+        }
+
+        // 5. Conservation & Health Milestones (Master Gate + Terminal State Lock)
+        match /milestones/{milestoneId} {
+          allow get: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(milestoneId)
+            && existing().ownerId == request.auth.uid;
+          allow list: if isOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && existing().ownerId == request.auth.uid;
+          allow create: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(milestoneId)
+            && isValidMilestone(incoming(), userId, adoptionId)
+            && incoming().createdAt == request.time
+            && incoming().updatedAt == request.time
+            && parentAdoptionIsActive(userId, adoptionId);
+          allow update: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(milestoneId)
+            && isValidMilestone(incoming(), userId, adoptionId)
+            && existing().ownerId == request.auth.uid
+            && existing().status != 'achieved'
+            && incoming().ownerId == existing().ownerId
+            && incoming().adoptionId == existing().adoptionId
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['progressPct', 'status', 'achievedAt', 'updatedAt'])
+            && parentAdoptionIsActive(userId, adoptionId);
+          allow delete: if isVerifiedOwner(userId)
+            && isValidId(userId)
+            && isValidId(adoptionId)
+            && isValidId(milestoneId)
+            && existing().ownerId == request.auth.uid;
+        }
+      }
+    }
+  }
+}

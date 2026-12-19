@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+coverage/
+
+# Environment variables (keep secrets out of Git)
+.env*
+!.env.example
+
+# Firebase
+.firebase/
+firebase-debug*.log
+
+# OS & logs
+.DS_Store
+*.log

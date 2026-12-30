@@ -34,12 +34,33 @@ function inferSeason(observedOn?: string, latitude?: number): string {
   return season;
 }
 
-function getTimeOfDayLabel(): string {
-  const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return 'morning';
-  if (hour >= 12 && hour < 17) return 'afternoon';
-  if (hour >= 17 && hour < 21) return 'evening';
-  return 'night';
+function getAnimalLocalTimeInfo(
+  longitude: number,
+  now: Date = new Date()
+): {
+  localTimeLabel: string;
+  timeOfDayLabel: 'morning' | 'afternoon' | 'evening' | 'night';
+} {
+  const safeLongitude = Number.isNaN(longitude) ? 0 : Math.max(-180, Math.min(180, longitude));
+  const utcOffsetHours = Math.round(safeLongitude / 15);
+  const shiftedDate = new Date(now.getTime() + utcOffsetHours * 60 * 60 * 1000);
+
+  const hour = shiftedDate.getUTCHours();
+  const minute = String(shiftedDate.getUTCMinutes()).padStart(2, '0');
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+  const sign = utcOffsetHours >= 0 ? '+' : '';
+
+  let timeOfDayLabel: 'morning' | 'afternoon' | 'evening' | 'night' = 'afternoon';
+  if (hour >= 5 && hour < 12) timeOfDayLabel = 'morning';
+  else if (hour >= 12 && hour < 17) timeOfDayLabel = 'afternoon';
+  else if (hour >= 17 && hour < 21) timeOfDayLabel = 'evening';
+  else timeOfDayLabel = 'night';
+
+  return {
+    localTimeLabel: `${displayHour}:${minute} ${period} (UTC${sign}${utcOffsetHours})`,
+    timeOfDayLabel,
+  };
 }
 
 function pickStorySpin(params: {
@@ -96,8 +117,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const timeOfDay = getTimeOfDayLabel();
-
     const body = await request.json();
     const {
       customName,
@@ -109,6 +128,7 @@ export async function POST(request: NextRequest) {
       originLocation,
       currentLocation,
       latitude,
+      longitude,
       distanceKm,
       healthStatus,
       vitalityScore,
@@ -117,6 +137,7 @@ export async function POST(request: NextRequest) {
       customPrompt,
       recentLogs,
       achievedMilestones,
+      explorerLocalTime,
     } = body ?? {};
 
     if (!customName || !commonName) {
@@ -125,6 +146,10 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const animalClock = getAnimalLocalTimeInfo(Number(longitude ?? 0));
+    const timeOfDay = animalClock.timeOfDayLabel;
+    const safeExplorerTime = String(explorerLocalTime || '').trim().slice(0, 40);
 
     const ai = new GoogleGenAI({ apiKey });
     const season = inferSeason(observedOn, Number(latitude));
@@ -165,7 +190,9 @@ Animal Hero:
 - Group: ${String(animalType || 'Wildlife').slice(0, 40)}
 - Conservation Status: ${String(conservationStatus || 'Monitored Wild').slice(0, 60)}
 - Season & Sighting Date: ${season} (observed ${String(observedOn || 'recently').slice(0, 30)})
-- Time of Day: ${timeOfDay} (match any greeting or lighting to ${timeOfDay}—do NOT say "Good morning" if it is evening or night!)
+- Habitat Local Time: ${animalClock.localTimeLabel} (${timeOfDay} where the animal lives!)
+- Explorer Local Time: ${safeExplorerTime || 'Unknown'}
+- Time of Day Rule: Match all lighting, greetings, and animal activity strictly to ${timeOfDay} at the animal's habitat (${animalClock.localTimeLabel})—even if it is a different time of day for the explorer! Do NOT say "Good morning" if it is evening or night where the animal lives.
 - Home Habitat: ${String(originLocation || '').slice(0, 160)}
 - Latest Spot: ${String(currentLocation || '').slice(0, 160)}
 - Total Journey So Far: ${Number(distanceKm || 0).toFixed(1)} km

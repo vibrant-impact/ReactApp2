@@ -15,7 +15,7 @@ import {
 import { useExplorer } from '../../context/ExplorerContext';
 import { fetchAnimalSubcollections } from '../../services/sanctuaryService';
 import { StoryUpdate } from '../../types';
-import { formatShortDate } from '../../utils/wildlifeHelpers';
+import { formatShortDate, getAnimalLocalTimeInfo } from '../../utils/wildlifeHelpers';
 import { WildlifePhoto } from '../../components/WildlifePhoto';
 import journalImage from '../../assets/images/journal.png';
 
@@ -173,6 +173,13 @@ export default function StorybookPage() {
     chronologicalStories.find((storyItem) => storyItem.id === activeStoryId) ||
     chronologicalStories[chronologicalStories.length - 1] ||
     null;
+
+  const entryDate = selectedStoryPage ? new Date(selectedStoryPage.createdAtMs) : new Date();
+  const explorerTimeText = entryDate.toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const animalTimeInfo = getAnimalLocalTimeInfo(activeBuddy.longitude, entryDate);
 
   return (
     <div className="space-y-8">
@@ -438,6 +445,10 @@ export default function StorybookPage() {
               Entry {currentPageIndex + 1} · {activeBuddy.customName} ({activeBuddy.commonName}) ·{' '}
               {formatShortDate(selectedStoryPage.createdAtMs)} ·{' '}
               {selectedStoryPage.locationSnapshot}
+              <span className="text-[#B45309]">
+                {' '}· Animal time: {animalTimeInfo.localTimeLabel} ({animalTimeInfo.timeOfDayLabel})
+                {' '}· Your time: {explorerTimeText}
+              </span>
             </p>
             <button
               type="button"

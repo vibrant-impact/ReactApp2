@@ -76,6 +76,45 @@ export function formatDateTime(timestampMs: number): string {
   }).format(new Date(timestampMs));
 }
 
+// Compute local time information for an animal sighting based on its longitude, returning a formatted label and time-of-day classification
+export function getAnimalLocalTimeInfo(longitude: number, now: Date = new Date()): {
+  localTimeLabel: string;
+  timeOfDayLabel: 'morning' | 'afternoon' | 'evening' | 'night';
+  utcOffsetHours: number;
+} {
+  const safeLongitude = Number.isNaN(longitude) ? 0 : Math.max(-180, Math.min(180, longitude));
+  // Approximate solar/timezone offset: 15 degrees longitude = 1 hour from UTC
+  const utcOffsetHours = Math.round(safeLongitude / 15);
+  const shiftedMs = now.getTime() + utcOffsetHours * 60 * 60 * 1000;
+  const shiftedDate = new Date(shiftedMs);
+
+  const hour = shiftedDate.getUTCHours();
+  const minute = String(shiftedDate.getUTCMinutes()).padStart(2, '0');
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+  const sign = utcOffsetHours >= 0 ? '+' : '';
+
+  let timeOfDayLabel: 'morning' | 'afternoon' | 'evening' | 'night' = 'afternoon';
+  if (hour >= 5 && hour < 12) timeOfDayLabel = 'morning';
+  else if (hour >= 12 && hour < 17) timeOfDayLabel = 'afternoon';
+  else if (hour >= 17 && hour < 21) timeOfDayLabel = 'evening';
+  else timeOfDayLabel = 'night';
+
+  return {
+    localTimeLabel: `${displayHour}:${minute} ${period} (UTC${sign}${utcOffsetHours})`,
+    timeOfDayLabel,
+    utcOffsetHours,
+  };
+}
+
+// Format the current local time for display in the wildlife explorer interface, returning a string like "3:45 PM"
+export function formatExplorerLocalTime(now: Date = new Date()): string {
+  return now.toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 // Quick access locations for wildlife exploration, providing a curated list of notable habitats and regions around the world.
 export const QUICK_LOCATIONS = [
   'Yellowstone, WY',

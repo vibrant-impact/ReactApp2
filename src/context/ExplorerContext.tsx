@@ -391,6 +391,11 @@ export function ExplorerProvider({ children }: { children: React.ReactNode }) {
           originLocation: targetAnimal.originLocation,
           currentLocation: targetAnimal.currentLocation,
           latitude: targetAnimal.latitude,
+          longitude: targetAnimal.longitude,
+          explorerLocalTime: new Date().toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit',
+          }),
           distanceKm: targetAnimal.distanceKm,
           healthStatus: targetAnimal.healthStatus,
           vitalityScore: targetAnimal.vitalityScore,

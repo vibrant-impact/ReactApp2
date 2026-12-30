@@ -44,6 +44,35 @@ function HealthStatusLabel({ status }: { status: HealthStatus }) {
 type BuddyTabKey = 'map' | 'journal' | 'health' | 'badges';
 type JournalViewMode = 'closed' | 'contents' | 'page';
 
+function getAnimalLocalTimeInfo(
+  longitude: number,
+  now: Date = new Date()
+): {
+  localTimeLabel: string;
+  timeOfDayLabel: 'morning' | 'afternoon' | 'evening' | 'night';
+} {
+  const safeLongitude = Number.isNaN(longitude) ? 0 : Math.max(-180, Math.min(180, longitude));
+  const utcOffsetHours = Math.round(safeLongitude / 15);
+  const shiftedDate = new Date(now.getTime() + utcOffsetHours * 60 * 60 * 1000);
+
+  const hour = shiftedDate.getUTCHours();
+  const minute = String(shiftedDate.getUTCMinutes()).padStart(2, '0');
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+  const sign = utcOffsetHours >= 0 ? '+' : '';
+
+  let timeOfDayLabel: 'morning' | 'afternoon' | 'evening' | 'night' = 'afternoon';
+  if (hour >= 5 && hour < 12) timeOfDayLabel = 'morning';
+  else if (hour >= 12 && hour < 17) timeOfDayLabel = 'afternoon';
+  else if (hour >= 17 && hour < 21) timeOfDayLabel = 'evening';
+  else timeOfDayLabel = 'night';
+
+  return {
+    localTimeLabel: `${displayHour}:${minute} ${period} (UTC${sign}${utcOffsetHours})`,
+    timeOfDayLabel,
+  };
+}
+
 // Dedicated buddy workspace with tabs for Map & Logbook, Journal, Health, and Badges
 export default function BuddyDetailPage() {
   const params = useParams<{ animalId: string }>();
@@ -174,6 +203,12 @@ export default function BuddyDetailPage() {
     orderedStories.map((entry) => entry.story).find((item) => item.id === activeStoryId) ||
     orderedStories[0]?.story ||
     null;
+  const entryDate = selectedStoryPage ? new Date(selectedStoryPage.createdAtMs) : new Date();
+  const explorerTimeText = entryDate.toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const animalTimeInfo = getAnimalLocalTimeInfo(buddy.longitude, entryDate);
 
   const handleQuickPing = async () => {
     setQuickPinging(true);
@@ -820,6 +855,10 @@ export default function BuddyDetailPage() {
                   <p className="text-xs font-bold text-[#92400E] fontMonoTabular">
                     {formatShortDate(selectedStoryPage.createdAtMs)} ·{' '}
                     {selectedStoryPage.locationSnapshot}
+                    <span className="text-[#B45309]">
+                      {' '}· Animal time: {animalTimeInfo.localTimeLabel} ({animalTimeInfo.timeOfDayLabel})
+                      {' '}· Your time: {explorerTimeText}
+                    </span>
                   </p>
                   <h3 className="fontDisplay text-2xl sm:text-3xl font-bold text-[#0F172A]">
                     {selectedStoryPage.title}
